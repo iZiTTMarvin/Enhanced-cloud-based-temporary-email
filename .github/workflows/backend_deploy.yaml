@@ -32,6 +32,7 @@ jobs:
 
       - name: Deploy Backend for ${{ github.ref_name }}
         run: |
+          set -euo pipefail
           export use_worker_assets=${{ secrets.USE_WORKER_ASSETS }}
           export use_worker_assets_with_telegram=${{ secrets.USE_WORKER_ASSETS_WITH_TELEGRAM }}
           if [ -n "$use_worker_assets" ]; then
@@ -63,12 +64,11 @@ jobs:
           if [ "$debug_mode" = "true" ]; then
             pnpm run deploy
           else
-            output=$(pnpm run deploy 2>&1)
-            if [ $? -ne 0 ]; then
-                code=$?
-                echo "Command failed with exit code $code"
-                exit $code
+            if ! output=$(pnpm run deploy 2>&1); then
+              echo "$output"
+              exit 1
             fi
+            echo "$output"
           fi
           echo "Deployed for tag ${{ github.ref_name }}"
         env:
