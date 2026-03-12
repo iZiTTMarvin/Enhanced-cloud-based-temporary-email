@@ -29,6 +29,11 @@
 
 ### Improvements
 
+- feat: |External API| Add batch address creation External API (`/external_api/*`), with API Key authentication, configurable batch limit and daily quota, designed for automation scripts
+- feat: |Admin| Add API Key management endpoints (CRUD) for admins to create, update, and delete API Keys
+- feat: |External API| Add mail query endpoints via API Key with address ownership verification to prevent unauthorized access
+- feat: |Database| Add `api_keys` table for External API authentication
+
 ## v1.4.0
 
 ### Features

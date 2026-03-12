@@ -96,6 +96,9 @@ type Bindings = {
 
     // E2E testing
     E2E_TEST_MODE: string | boolean | undefined
+
+    // External API config
+    EXTERNAL_API_BATCH_LIMIT: string | number | undefined
 }
 
 type JwtPayload = {
@@ -110,11 +113,21 @@ type UserPayload = {
     iat: number
 }
 
+type ApiKeyPayload = {
+    id: number;
+    name: string;
+    max_batch_size: number | null;
+    daily_limit: number;
+    daily_used: number;
+    daily_reset_at: string;
+}
+
 type Variables = {
     userPayload: UserPayload,
     userRolePayload: string | undefined | null,
     jwtPayload: JwtPayload,
-    lang: string | undefined | null
+    lang: string | undefined | null,
+    apiKeyPayload: ApiKeyPayload,
 }
 
 type HonoCustomType = {

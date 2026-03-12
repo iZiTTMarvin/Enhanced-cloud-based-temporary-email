@@ -157,6 +157,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
                 { text: 'Configure WASM Email Parser', link: 'feature/mail_parser_wasm_worker' },
                 { text: 'Configure Webhook', link: 'feature/webhook' },
                 { text: 'New Address API', link: 'feature/new-address-api' },
+                { text: 'External API Batch Addresses', link: 'feature/external-api' },
                 { text: 'OAuth2 Third-party Login', link: 'feature/user-oauth2' },
                 { text: 'Enhance with Other Workers', link: 'feature/another-worker-enhanced' },
                 { text: 'Add Google Ads', link: 'feature/google-ads.md' },

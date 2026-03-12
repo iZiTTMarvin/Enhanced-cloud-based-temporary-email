@@ -121,6 +121,12 @@ export type LocaleMessages = {
     InvalidIpBlacklistSettingMsg: string
     BlacklistExceedsMaxSizeMsg: string
 
+    // External API related
+    InvalidApiKeyMsg: string
+    ApiKeyDisabledMsg: string
+    ApiKeyDailyLimitReachedMsg: string
+    BatchLimitExceededMsg: string
+
     // Telegram bot messages
     TgUnableGetUserInfoMsg: string
     TgNoPermissionMsg: string

@@ -29,6 +29,11 @@
 
 ### Improvements
 
+- feat: |External API| 新增批量创建临时邮箱地址的 External API（`/external_api/*`），支持 API Key 认证、可配置批量上限和每日限额，面向自动化脚本使用
+- feat: |Admin| 新增 API Key 管理端点（CRUD），管理员可在后台创建、更新、删除 API Key
+- feat: |External API| 新增通过 API Key 查询指定地址邮件的端点，支持地址归属验证防止越权
+- feat: |数据库| 新增 `api_keys` 表用于 External API 认证
+
 ## v1.4.0
 
 ### Features

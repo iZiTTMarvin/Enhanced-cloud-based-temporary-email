@@ -123,6 +123,12 @@ const messages: LocaleMessages = {
     InvalidIpBlacklistSettingMsg: "无效的 IP 黑名单设置",
     BlacklistExceedsMaxSizeMsg: "黑名单超出最大条目限制",
 
+    // External API related
+    InvalidApiKeyMsg: "无效的 API Key",
+    ApiKeyDisabledMsg: "此 API Key 已被禁用",
+    ApiKeyDailyLimitReachedMsg: "此 API Key 已达到每日调用限额",
+    BatchLimitExceededMsg: "超出单次批量创建上限",
+
     // Telegram bot messages
     TgUnableGetUserInfoMsg: "无法获取用户信息",
     TgNoPermissionMsg: "您没有权限使用此机器人",

@@ -122,6 +122,22 @@ CREATE TABLE IF NOT EXISTS user_passkeys (
 CREATE INDEX IF NOT EXISTS idx_user_passkeys_user_id ON user_passkeys(user_id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_user_passkeys_user_id_passkey_id ON user_passkeys(user_id, passkey_id);
+
+CREATE TABLE IF NOT EXISTS api_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key_hash TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL DEFAULT '',
+    created_by TEXT DEFAULT NULL,
+    max_batch_size INTEGER DEFAULT NULL,
+    daily_limit INTEGER NOT NULL DEFAULT 100,
+    daily_used INTEGER NOT NULL DEFAULT 0,
+    daily_reset_at TEXT NOT NULL DEFAULT (DATE('now')),
+    enabled INTEGER NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_api_keys_name ON api_keys(name);
 `
 
 export default {
@@ -183,6 +199,24 @@ export default {
         if (version && version <= "v0.0.5") {
             // migration to v0.0.6: add message_id index on raw_mails
             await c.env.DB.exec(`CREATE INDEX IF NOT EXISTS idx_raw_mails_message_id ON raw_mails(message_id);`);
+        }
+        if (version && version <= "v0.0.6") {
+            await c.env.DB.exec(`
+                CREATE TABLE IF NOT EXISTS api_keys (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    key_hash TEXT NOT NULL UNIQUE,
+                    name TEXT NOT NULL DEFAULT '',
+                    created_by TEXT DEFAULT NULL,
+                    max_batch_size INTEGER DEFAULT NULL,
+                    daily_limit INTEGER NOT NULL DEFAULT 100,
+                    daily_used INTEGER NOT NULL DEFAULT 0,
+                    daily_reset_at TEXT NOT NULL DEFAULT (DATE('now')),
+                    enabled INTEGER NOT NULL DEFAULT 1,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                );
+            `);
+            await c.env.DB.exec(`CREATE INDEX IF NOT EXISTS idx_api_keys_name ON api_keys(name);`);
         }
         if (version != CONSTANTS.DB_VERSION) {
             // remove all \r and \n characters from the query string

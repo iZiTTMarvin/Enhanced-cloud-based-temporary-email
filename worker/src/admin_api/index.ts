@@ -390,6 +390,101 @@ api.post("/admin/ip_blacklist/settings", ip_blacklist_settings.saveIpBlacklistSe
 api.get("/admin/ai_extract/settings", ai_extract_settings.getAiExtractSettings);
 api.post("/admin/ai_extract/settings", ai_extract_settings.saveAiExtractSettings);
 
+// External API key management
+api.get('/admin/api_keys', async (c) => {
+    const { limit, offset } = c.req.query();
+    const safeLimit = limit ?? '20';
+    const safeOffset = offset ?? '0';
+    return await handleListQuery(c,
+        `SELECT id, name, created_by, max_batch_size, daily_limit, daily_used, daily_reset_at, enabled, created_at, updated_at FROM api_keys`,
+        `SELECT count(*) as count FROM api_keys`,
+        [], safeLimit, safeOffset
+    );
+})
+
+api.post('/admin/api_keys', async (c) => {
+    const msgs = i18n.getMessagesbyContext(c);
+    const { name, daily_limit, max_batch_size } = await c.req.json();
+    if (!name || !name.trim()) {
+        return c.text(msgs.RequiredFieldMsg, 400);
+    }
+
+    // Generate a secure random API key (32 bytes -> base64url, 43 chars)
+    const randomBytes = new Uint8Array(32);
+    crypto.getRandomValues(randomBytes);
+    const key = btoa(String.fromCharCode(...randomBytes))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+    const keyHash = await hashPassword(key);
+
+    const { success } = await c.env.DB.prepare(
+        `INSERT INTO api_keys (key_hash, name, created_by, max_batch_size, daily_limit) VALUES (?, ?, ?, ?, ?)`
+    ).bind(
+        keyHash,
+        name.trim(),
+        'admin',
+        max_batch_size ?? null,
+        daily_limit ?? 100
+    ).run();
+
+    if (!success) {
+        return c.text(msgs.OperationFailedMsg, 500);
+    }
+
+    return c.json({ success: true, key, name });
+})
+
+api.put('/admin/api_keys/:id', async (c) => {
+    const msgs = i18n.getMessagesbyContext(c);
+    const { id } = c.req.param();
+    const { name, daily_limit, max_batch_size, enabled } = await c.req.json();
+
+    const row = await c.env.DB.prepare(
+        `SELECT id, name, daily_limit, max_batch_size, enabled FROM api_keys WHERE id = ?`
+    ).bind(id).first<{
+        id: number;
+        name: string;
+        daily_limit: number;
+        max_batch_size: number | null;
+        enabled: number;
+    }>();
+    if (!row) {
+        return c.text(msgs.InvalidInputMsg, 404);
+    }
+
+    const nextName = name === undefined ? row.name : String(name).trim();
+    if (!nextName) {
+        return c.text(msgs.RequiredFieldMsg, 400);
+    }
+
+    const { success } = await c.env.DB.prepare(
+        `UPDATE api_keys SET name = ?, daily_limit = ?, max_batch_size = ?, enabled = ?, updated_at = datetime('now') WHERE id = ?`
+    ).bind(
+        nextName,
+        daily_limit ?? row.daily_limit,
+        max_batch_size === undefined ? row.max_batch_size : max_batch_size,
+        enabled !== undefined ? (enabled ? 1 : 0) : row.enabled,
+        id
+    ).run();
+
+    if (!success) {
+        return c.text(msgs.OperationFailedMsg, 500);
+    }
+
+    return c.json({ success: true });
+})
+
+api.delete('/admin/api_keys/:id', async (c) => {
+    const msgs = i18n.getMessagesbyContext(c);
+    const { id } = c.req.param();
+    const { success } = await c.env.DB.prepare(
+        `DELETE FROM api_keys WHERE id = ?`
+    ).bind(id).run();
+    if (!success) {
+        return c.text(msgs.OperationFailedMsg, 500);
+    }
+    return c.json({ success: true });
+})
+
 // E2E test endpoints
 api.post('/admin/test/seed_mail', e2e_test_api.seedMail);
 api.post('/admin/test/receive_mail', e2e_test_api.receiveMail);
